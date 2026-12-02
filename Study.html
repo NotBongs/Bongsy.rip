@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveReady — FL Class E Study Guide</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+        --primary-green: #34da9e;
+        --bg-dark: #121212;
+        --bg-lighter: #1a1a1a;
+        --bg-surface-light: #1e1e1e;
+        --border-color: rgba(255, 255, 255, 0.1);
+        --text-main: #e0e0e0;
+        --red: #e74c3c;
+        --blurple: #5865F2;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-dark);
+        color: var(--text-main);
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+
+    h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; font-weight: 600; }
+
+    .particles-canvas {
+        position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: 0; pointer-events: none;
+    }
+
+    .app { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ── Page header ── */
+    .page-header {
+        display: flex; align-items: center; gap: 16px;
+        margin-bottom: 28px;
+    }
+    .page-header-icon {
+        width: 54px; height: 54px;
+        background: rgba(52, 218, 158, 0.1);
+        border: 1px solid rgba(52, 218, 158, 0.3);
+        border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 0 16px rgba(52, 218, 158, 0.15);
+    }
+    .page-header-icon i { width: 26px; height: 26px; color: var(--primary-green); }
+    .page-header h1 { font-size: 1.6rem; color: #fff; }
+    .page-header p { font-size: 0.85rem; opacity: 0.55; margin-top: 3px; }
+
+    /* ── Stats ── */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+    .stat-card {
+        background: var(--bg-lighter);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+    }
+    .stat-card .num { font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 700; color: #fff; }
+    .stat-card .label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.5; margin-top: 2px; }
+    #stat-known .num { color: var(--primary-green); }
+    #stat-review .num { color: var(--red); }
+
+    /* ── Controls ── */
+    .controls {
+        display: flex; flex-wrap: wrap; gap: 10px;
+        margin-bottom: 22px;
+    }
+    .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--primary-green);
+        color: #0c0c0c;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 0 14px rgba(52,218,158,0.25);
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 0 20px rgba(52,218,158,0.4); }
+    .btn i { width: 15px; height: 15px; }
+
+    .btn.secondary {
+        background: rgba(255,255,255,0.05);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        box-shadow: none;
+    }
+    .btn.secondary:hover { background: rgba(255,255,255,0.09); color: #fff; }
+    .btn.secondary.active {
+        background: rgba(52, 218, 158, 0.12);
+        color: var(--primary-green);
+        border-color: rgba(52,218,158,0.4);
+    }
+    .btn.danger-outline {
+        background: rgba(231,76,60,0.08);
+        color: var(--red);
+        border: 1px solid rgba(231,76,60,0.3);
+        box-shadow: none;
+    }
+    .btn.danger-outline:hover { background: rgba(231,76,60,0.15); }
+
+    #progress-wrap {
+        text-align: center;
+        font-size: 0.8rem;
+        opacity: 0.5;
+        margin-bottom: 14px;
+    }
+
+    /* ── Card ── */
+    .card {
+        background: var(--bg-lighter);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 26px 24px;
+        margin-bottom: 18px;
+        backdrop-filter: blur(6px);
+    }
+    .qnum-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .qnum {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--primary-green);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    .badge-tag {
+        font-size: 0.65rem; font-weight: 700;
+        padding: 3px 9px; border-radius: 20px;
+        font-family: 'Outfit', sans-serif;
+    }
+    .badge-known { background: rgba(52,218,158,0.15); color: var(--primary-green); border: 1px solid rgba(52,218,158,0.3); }
+    .badge-review { background: rgba(231,76,60,0.15); color: var(--red); border: 1px solid rgba(231,76,60,0.3); }
+
+    .question { font-size: 1.08rem; font-weight: 600; color: #fff; line-height: 1.5; margin-bottom: 6px; }
+    .page-ref { font-size: 0.78rem; opacity: 0.45; margin-bottom: 18px; }
+
+    .reveal-btn {
+        width: 100%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        padding: 12px;
+        border-radius: 10px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        transition: all 0.2s;
+    }
+    .reveal-btn:hover { background: rgba(52,218,158,0.1); border-color: rgba(52,218,158,0.3); color: var(--primary-green); }
+    .reveal-btn i { width: 16px; height: 16px; }
+
+    .answer-box {
+        display: none;
+        margin-top: 16px;
+        padding: 16px 18px;
+        background: rgba(52, 218, 158, 0.06);
+        border: 1px solid rgba(52, 218, 158, 0.25);
+        border-left: 3px solid var(--primary-green);
+        border-radius: 10px;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        color: #d8ffe9;
+        animation: slideDown 0.25s ease;
+    }
+    .answer-box.show { display: block; }
+    .answer-box .label {
+        display: block;
+        font-weight: 700; font-size: 0.7rem;
+        text-transform: uppercase; letter-spacing: 0.06em;
+        color: var(--primary-green);
+        margin-bottom: 8px;
+    }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-6px);} to{opacity:1;transform:translateY(0);} }
+
+    .grade-row { display: flex; gap: 10px; margin-top: 16px; }
+    .grade-btn {
+        flex: 1;
+        padding: 10px;
+        border-radius: 10px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        font-size: 0.82rem;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+        transition: all 0.2s;
+    }
+    .grade-btn i { width: 14px; height: 14px; }
+    .btn-got-it { background: rgba(52,218,158,0.08); color: var(--primary-green); border: 1px solid rgba(52,218,158,0.25); }
+    .btn-got-it:hover, .btn-got-it.selected { background: var(--primary-green); color: #0c0c0c; }
+    .btn-review-mark { background: rgba(231,76,60,0.08); color: var(--red); border: 1px solid rgba(231,76,60,0.25); }
+    .btn-review-mark:hover, .btn-review-mark.selected { background: var(--red); color: #fff; }
+
+    /* ── Nav ── */
+    .nav-row { display: flex; gap: 10px; margin-top: 6px; }
+    .nav-row .btn { flex: 1; justify-content: center; }
+
+    /* ── Empty / done ── */
+    .empty-card, .done-card {
+        text-align: center;
+        padding: 48px 24px;
+    }
+    .done-card .big-num {
+        font-family: 'Outfit', sans-serif;
+        font-size: 3rem; font-weight: 800;
+        color: var(--primary-green);
+        margin: 14px 0 4px;
+        text-shadow: 0 0 24px rgba(52,218,158,0.4);
+    }
+    .done-card p { opacity: 0.6; font-size: 0.9rem; }
+    .done-card i { width: 40px; height: 40px; color: var(--primary-green); }
+
+    footer {
+        text-align: center;
+        font-size: 0.72rem;
+        opacity: 0.35;
+        padding: 30px 16px 0;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 560px) {
+        .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .stat-card { padding: 10px; }
+        .stat-card .num { font-size: 1.2rem; }
+        .page-header h1 { font-size: 1.3rem; }
+        .card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+
+<canvas class="particles-canvas" id="particles"></canvas>
+
+<div class="app">
+
+    <div class="page-header">
+        <div class="page-header-icon"><i data-lucide="car-front"></i></div>
+        <div>
+            <h1>Florida Class E Practice Test</h1>
+            <p>84 official study guide questions — Handbook (rev. 2023/2024)</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card" id="stat-total"><div class="num">84</div><div class="label">Total</div></div>
+        <div class="stat-card" id="stat-known"><div class="num">0</div><div class="label">Got It</div></div>
+        <div class="stat-card" id="stat-review"><div class="num">0</div><div class="label">Review</div></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn secondary active" id="mode-all"><i data-lucide="list"></i>All Questions</button>
+        <button class="btn secondary" id="mode-review"><i data-lucide="rotate-ccw"></i>Review Only</button>
+        <button class="btn secondary" id="mode-shuffle"><i data-lucide="shuffle"></i>Shuffle</button>
+        <button class="btn danger-outline" id="mode-reset"><i data-lucide="trash-2"></i>Reset Progress</button>
+    </div>
+
+    <div id="progress-wrap"></div>
+
+    <div id="quiz-area"></div>
+
+    <div class="nav-row" id="nav-row">
+        <button class="btn secondary" id="btn-prev"><i data-lucide="chevron-left"></i>Prev</button>
+        <button class="btn" id="btn-next">Next<i data-lucide="chevron-right"></i></button>
+    </div>
+
+    <footer>Answers paraphrased from the Official Florida Driver License Handbook (FLHSMV) and the 2023 Class E Study Guide Answer Locations sheet, for study purposes only. Confirm current requirements at flhsmv.gov.</footer>
+</div>
+
+<script>
+const QA = [
+{q:"In your vehicle, what should you adjust before you start your engine?", p:"59", a:"Before starting the engine, make sure the vehicle is in park or neutral, adjust the seat so you can reach all the controls, adjust every mirror so you don't have to lean to use them, clear anything blocking your view, lock the doors, and put on your seat belt."},
+{q:"What are the equipment requirements for windshields and side windows?", p:"38", a:"The windshield must be safety glass, free of stickers not required by law, and can't be covered with anything reflective or non-transparent. Side windows can't be covered with material that has a highly reflective or mirrored look that reflects more than 25% of light (side windows) or 35% (rear window)."},
+{q:"What are bumper height requirements? Are they the same for every vehicle?", p:"41", a:"No — bumper height limits depend on the vehicle's weight class. For example, cars under 2,500 lbs must have front and rear bumpers no higher than 22 inches; heavier cars and trucks have progressively higher allowed limits, up to 27–30 inches for the heaviest trucks."},
+{q:"What must you do if hauling a load of material which could fall or blow onto the roadway?", p:"42", a:"You must use a close-fitting cover over loads such as dirt, sand, or gravel that could fall or blow onto the roadway."},
+{q:"When a projected load extends more than 4 feet from the vehicle, what must you use to clearly mark it in the daytime? At night?", p:"42", a:"In daytime, mark it with red flags at least 18 inches square at the extremities of the load. From sunset to sunrise (or in rain, smoke, or fog), you need two red lamps visible from 500 feet to the rear, two red reflectors visible from 100–600 feet, and a red lamp on each side visible from 500 feet."},
+{q:"Why is drowsy driving dangerous?", p:"35", a:"Fatigue slows your thought process and reaction time, affects your judgment and vision, impairs your senses and abilities, and can cause you to briefly \"nod off\" or fall completely asleep."},
+{q:"What should you do if another driver is threatening you or intentionally driving dangerously around you?", p:"36", a:"Stay calm, put as much distance as possible between you and the other driver, slow down and let them pass, avoid eye contact and gestures, and call *FHP (*347) or 911 if you need help."},
+{q:"What are the three main categories of distracted driving?", p:"34", a:"Visual (taking your eyes off the road), manual (taking your hands off the wheel), and cognitive (thinking about anything other than driving)."},
+{q:"Why is texting one of the most dangerous distracted driving behaviors?", p:"34", a:"Because texting requires all three types of distraction at once — visual, manual, and cognitive."},
+{q:"Can anyone drink and drive safely?", p:"35", a:"No. No one can drink alcohol and drive safely, even an experienced driver — even one drink increases your crash risk."},
+{q:"Both your judgment and vision are affected after drinking alcohol. Which is affected first?", p:"35", a:"Judgment is affected first, before vision."},
+{q:"What can happen to you if you are in a crash and not wearing a seat belt?", p:"27", a:"You are far more likely to be killed. Without a seat belt you can be ejected from the vehicle, thrown into other passengers or the windshield, or thrown away from the wheel where you can no longer control the vehicle."},
+{q:"What age are children required to be in a car seat? In a car seat or booster seat?", p:"27–28", a:"Children under age 4 must be in a safety/car seat. Children ages 4 and 5 must be in either a car seat or a booster seat."},
+{q:"If a law enforcement officer stops a vehicle and the front seat passenger under 18 years old is not wearing a safety belt, who will be charged with the seat belt violation?", p:"28", a:"The driver is charged, because any passenger under 18 not wearing a seat belt makes the driver responsible for the violation."},
+{q:"What does a single broken white line on the highway mean?", p:"43", a:"It separates lanes of traffic moving in the same direction, and you may cross it to change lanes when safe."},
+{q:"What does a double solid yellow line in the center of the highway mean? A double solid white line?", p:"43–44", a:"Double solid yellow lines mean vehicles in either direction must not cross them (except to turn left when safe). Double solid white lines mean crossing is not allowed at all."},
+{q:"What does a solid yellow line to the right of the center line of the highway mean?", p:"44", a:"If the solid yellow line is on your side, passing is not allowed from your lane; if it's broken on your side, passing is permitted when safe."},
+{q:"What do the colors of traffic signs indicate (red, orange, yellow, etc.)?", p:"46", a:"Red = stop/do not enter/wrong way; orange = construction/maintenance warning; yellow = general warning; fluorescent yellow-green = school/pedestrian/bicycle warning; white/black = regulatory; green = guide/directional; blue = motorist services or disabled parking; brown = recreational, cultural, or historical areas."},
+{q:"When more than one vehicle approaches a four-way stop sign, which one moves first?", p:"47", a:"The first vehicle to reach the intersection moves first. If two vehicles arrive at the same time, the driver on the left yields to the driver on the right."},
+{q:"What does a red traffic light mean? What does a flashing red traffic light mean?", p:"51–52", a:"A steady red light means come to a complete stop and remain stopped until it turns green. A flashing red light is treated like a stop sign — stop, then proceed when safe."},
+{q:"After a full stop at a red traffic light when may a driver turn right?", p:"51", a:"After stopping, you may turn right if there is no \"No Turn on Red\" sign and the way is clear."},
+{q:"What does a green arrow showing at the same time as a red traffic light mean you can do?", p:"52", a:"You may turn in the direction of the green arrow, but you must yield to vehicles and pedestrians already in the intersection."},
+{q:"What does a flashing yellow light mean?", p:"52", a:"It's used at or near dangerous intersections (or to highlight a warning sign); proceed with caution."},
+{q:"If you are approaching a railroad crossing that does not have gates or lights and you see a train coming, what should you do?", p:"56–57", a:"Slow down and stop, keeping at least 15 feet (but no more than 50 feet) from the nearest rail until the train has passed."},
+{q:"What happens to the force of impact when you double your speed? Triple your speed?", p:"60", a:"Doubling your speed increases the force of impact 4 times. Tripling your speed increases it 9 times."},
+{q:"Unless otherwise posted, what is the speed limit for cars in a residential area?", p:"68", a:"30 mph, unless otherwise posted."},
+{q:"What is the maximum speed limit on a limited access highway?", p:"68", a:"70 mph on limited access highways (and some rural interstates)."},
+{q:"Can you be issued a citation for driving too slowly?", p:"68", a:"Yes — driving so slowly that you block or delay the normal flow of traffic is against the law."},
+{q:"What are the steps for making a smooth stop?", p:"68", a:"Check your mirrors and blind spots for traffic behind you, release the accelerator to let the vehicle slow, then press the brake pedal with steady, even pressure."},
+{q:"What is the arm signal for a left turn? Right turn? Slow or stop?", p:"69", a:"Left turn: arm straight out horizontally. Right turn: arm bent upward at the elbow (forearm pointing up). Slow or stop: arm bent downward at the elbow (forearm pointing down)."},
+{q:"How long (distance) should you signal before making a left or right turn?", p:"69", a:"You must signal for at least 100 feet before making the turn."},
+{q:"When can you use a three-point turn? Where should you never make a three-point turn?", p:"70", a:"Use one only when the road is too narrow for a U-turn and you can't go around the block. Never make one on a curve, hill, highway, or where U-turns are prohibited by a sign."},
+{q:"What is an open intersection? When must you yield right-of-way?", p:"62", a:"An open intersection has no traffic control signs or signals. You must yield if another vehicle is already in the intersection, you're entering a state highway from a secondary road, entering a paved road from an unpaved one, or making a left turn as a vehicle approaches from the opposite direction."},
+{q:"When may you drive in the left lane of a road with two lanes? With four lanes?", p:"68–69", a:"On a two-lane highway, use the right lane except when passing. On a road with four or more lanes of two-way traffic, drive in the right lanes except when overtaking and passing."},
+{q:"What does it mean if you see red reflectors on the lane lines facing you? What should you do?", p:"69", a:"It means you're facing traffic the wrong way, risking a head-on collision. Turn around or get into the proper lane immediately (on a ramp, pull over and turn around when safe)."},
+{q:"What is the recommended safe following distance?", p:"61–62", a:"A minimum of four seconds in normal weather and traffic conditions."},
+{q:"When should you increase your following distance?", p:"61–62", a:"In rain or on wet roads, in low visibility (dusk, dawn, night, fog), when being passed, when hauling a heavy load or trailer, when stopped on an incline behind another vehicle, and when following motorcycles, emergency vehicles, vehicles that must stop at railroad crossings, or vehicles with blocked rear views."},
+{q:"What are blind spots?", p:"60", a:"Areas near the left and right rear corners of your vehicle that you can't see in your mirrors or peripheral vision."},
+{q:"How do you check your blind spots when you are preparing to change lanes or turn?", p:"60", a:"Turn your head to look directly at those areas before moving — don't rely only on your mirrors."},
+{q:"Where is it unlawful to overtake and pass?", p:"67", a:"Where there's a solid line dividing lanes, on hills or curves with limited sightlines, within 100 feet of a bridge, tunnel, railroad crossing, or intersection, when a school bus is stopped with warning signals on, and at crosswalks where a vehicle has stopped for a pedestrian."},
+{q:"Under what circumstances can you stop in the acceleration lane on an expressway?", p:"63", a:"Only if traffic is too heavy and there is no space to safely merge."},
+{q:"What should you do if you drive past your exit on a limited access highway?", p:"64–65", a:"Continue to the next exit — never back up or turn around on the highway or ramp."},
+{q:"Where should you move your vehicle if you break down while driving on the highway?", p:"64, 78", a:"Move it completely off the pavement, out of the travel lanes, as soon as possible."},
+{q:"What is the farthest away you can park from a curb?", p:"65", a:"No more than one foot away from the curb."},
+{q:"If you have a manual transmission, what gear should you put the car in when parking downhill? Uphill? What if you have an automatic transmission?", p:"65–66", a:"Manual: Reverse gear when parked downhill, First gear when parked uphill. Automatic: Park, in either case."},
+{q:"Where is parking prohibited?", p:"66", a:"In crosswalks, on sidewalks, in bike lanes, at intersections, on bridges/overpasses/in tunnels, in front of driveways, by yellow curbs, in no-parking or disabled-only zones, next to another parked vehicle (double parking), and within set distances of fire hydrants, intersections, fire/rescue stations, rural mailboxes, flashing signals or stop signs, and railroad crossings."},
+{q:"Which way should you turn your wheels when parking uphill along a curb? Which way should you turn them where there is not a curb? Which way should you turn them if parking downhill?", p:"65–66", a:"Uphill with a curb: turn wheels away from the curb. Uphill with no curb: turn wheels to the right. Downhill: turn wheels toward the curb."},
+{q:"Are motorists required to stop or yield for pedestrians crossing the street?", p:"87–88", a:"Yes — motorists must always yield the right-of-way to pedestrians in a crosswalk and stop or yield for pedestrians crossing at any marked crossing, driveway, or intersection."},
+{q:"What must you do when you see a pedestrian with a white cane in the street ahead of you?", p:"88", a:"Come to a complete stop, yield the right-of-way, and use extra caution — a white cane (especially with a red tip) usually indicates a visually impaired pedestrian."},
+{q:"What is the minimum distance a motorist must give when traveling next to a cyclist?", p:"81", a:"A minimum of three feet of clearance."},
+{q:"As a motorist, what should you do when preparing to turn right on a roadway with a bike lane?", p:"81", a:"Yield to any bicyclist in the bike lane and make your turn behind the cyclist."},
+{q:"When on the roadway, do motorcyclists and moped riders have the same rights and responsibilities as motor vehicle drivers?", p:"85", a:"Yes, motorcycle and moped operators have the same rights and duties as other motor vehicle drivers."},
+{q:"If you are driving a motor vehicle, are you allowed to share a lane with a motorcyclist?", p:"85", a:"No — you must never attempt to share a lane with a motorcycle; the motorcyclist is entitled to the entire lane."},
+{q:"When a school bus is stopped to unload children on a highway divided with a raised barrier, are vehicles traveling in the opposite direction required to stop?", p:"89", a:"No — if the highway is divided by a raised barrier (or unpaved median at least 5 feet wide), oncoming traffic does not have to stop, but vehicles behind the bus in the same direction must stop."},
+{q:"When a school bus stops to unload children, are vehicles traveling in the same direction required to stop?", p:"89", a:"Yes — vehicles moving in the same direction as the bus must always stop and remain stopped until the bus's stop arm is withdrawn."},
+{q:"What must you do when children or school crossing guards are present in a crosswalk?", p:"89", a:"You must yield and stop at the stop line, not in the crosswalk."},
+{q:"What must you do if an emergency vehicle with activated lights and/or sirens is approaching you from behind?", p:"84", a:"Pull over to the closest edge of the roadway immediately and stop until it has passed, without blocking an intersection."},
+{q:"What does the Move Over Law require you to do?", p:"65", a:"On a multi-lane road, move out of the lane closest to a stopped emergency, tow, sanitation, or utility vehicle (or slow to 20 mph below the posted limit if you can't move over safely). On a two-lane road, slow to 20 mph below the posted limit (or 5 mph if the limit is 20 mph or less)."},
+{q:"What is a \"No Zone\"?", p:"82, 84", a:"The large blind spots around commercial vehicles (trucks and buses) — in front, behind, and on both sides — where other vehicles are hidden from the driver's view."},
+{q:"At what times must you use your headlights?", p:"71–73", a:"Between sunset and sunrise, and anytime you use your windshield wipers due to rain, fog, or smoke."},
+{q:"At night, within how many feet of approaching a vehicle from the rear must you dim your high beam headlights?", p:"72–73", a:"Within 300 feet of the vehicle ahead of you."},
+{q:"Within how many feet of an oncoming vehicle should you dim your high beam headlights?", p:"72–73", a:"Within 500 feet of an oncoming vehicle."},
+{q:"When driving in the rain, fog, or smoke in the daytime, what lights should you use?", p:"71–72", a:"Turn on your headlights (low beam) — high beams reflect off fog and reduce visibility further. Do not use flashing hazard lights while moving."},
+{q:"What should you do when driving on wet roads in the rain? Why?", p:"72", a:"Slow down and increase your following distance, because wet roads increase your stopping distance and raise the risk of hydroplaning."},
+{q:"What should you do if your right wheels go off the pavement while driving?", p:"79", a:"Ease off the gas, grip the wheel firmly, and steer straight until you can safely slow down, then gently steer back onto the pavement when it's clear — avoid jerking the wheel."},
+{q:"What should you do if your tires begin to skid while driving?", p:"79", a:"Ease off the gas and steer in the direction you want the front of the car to go, without slamming on the brakes."},
+{q:"When emergency braking, what is the difference between conventional brakes and anti-lock brakes (ABS)?", p:"40–41, 78", a:"With conventional brakes you pump the brakes to avoid skidding. With ABS, you press down hard and hold the pedal while steering out of danger — the system pumps the brakes automatically, faster than you could."},
+{q:"What should you do during a tire blow-out?", p:"80", a:"Hold the steering wheel firmly, ease off the gas, and let the car slow down gradually before braking gently and pulling off the road."},
+{q:"What must you do if you are involved in a minor accident and your vehicle is blocking the flow of traffic?", p:"77", a:"Move the vehicle out of the roadway if it can be done safely, to clear the flow of traffic."},
+{q:"If you hit a parked car and are unable to find the owner, what should you do?", p:"77", a:"Leave a note in a conspicuous place on the vehicle with your name, address, and the circumstances of the accident, and notify police."},
+{q:"What are the penalties for leaving the scene of an accident involving injury or death?", p:"77", a:"Leaving the scene of a crash involving injury or death is a serious criminal offense that can result in license revocation, substantial fines, and imprisonment (a felony when death or serious injury is involved)."},
+{q:"What are the requirements of the No-Fault Law?", p:"23–24", a:"Anyone who owns a motor vehicle in Florida for more than 90 days, or who resides in or is employed in Florida, must carry at least $10,000 in Personal Injury Protection (PIP) and $10,000 in Property Damage Liability (PDL) coverage."},
+{q:"If your license and registration are suspended for being in violation of the No-Fault Law, what must you do to get them reinstated?", p:"24", a:"You must obtain the required PIP/PDL insurance, provide proof of coverage, and pay a reinstatement fee."},
+{q:"What are the penalties if you are at fault in a crash and you are not insured in compliance with the Financial Responsibility Law?", p:"24", a:"Your driver license and/or license plates can be suspended for up to three years, and you'll need to pay a reinstatement fee and show proof of insurance."},
+{q:"What are the time restrictions for a motorist with a learner's license?", p:"1, 25", a:"For the first 3 months, a learner's license holder may only drive during daylight hours; after 3 months, they may drive until 10:00 p.m., always accompanied by a licensed driver age 21 or older seated to their right."},
+{q:"What are the time restrictions for a licensed motorist under age 17? Under age 18?", p:"1, 25", a:"A 16-year-old may not drive between 11 p.m. and 6 a.m. unless driving to/from work or with a licensed driver 21 or older. A 17-year-old may not drive between 1 a.m. and 5 a.m. under the same exceptions."},
+{q:"When can you be charged with driving under the influence (DUI)?", p:"25–26", a:"When your normal faculties are impaired by alcohol or drugs, or when your blood/breath alcohol level is 0.08% or higher (0.02% or higher if you're under 21)."},
+{q:"What are the penalties for refusing to take a blood test, a urine test, or a breath test when suspected of driving under the influence?", p:"26", a:"A first refusal results in an automatic one-year license suspension; a second refusal results in an 18-month suspension and can bring criminal misdemeanor charges."},
+{q:"What can happen if you are found guilty of racing on the highway?", p:"28–29", a:"You can face license revocation, substantial fines, possible jail time, and vehicle impoundment — penalties increase for repeat offenses."},
+{q:"If you have a learner's license, how many hours of driving experience are required to earn the Class E driver license?", p:"1, 8", a:"At least 50 hours of supervised driving experience, including 10 hours at night."},
+{q:"What education course are you required to take if you are applying for a learner's license (or have never held a driver license)?", p:"8, 17", a:"A state-approved driver education course (for those under 18) or the Traffic Law and Substance Abuse Education (TLSAE) course for first-time applicants 18 or older."},
+{q:"Are you required to notify FLHSMV of any health problems that may affect your driving?", p:"9", a:"Yes — you are expected to report any physical or mental condition that could impair your ability to drive safely."},
+{q:"Why would one opt to take a Basic Driver Improvement Course?", p:"17–18", a:"To improve driving skills and knowledge, and often to remove points from a driving record, satisfy a court requirement, or avoid a license suspension after certain violations."},
+{q:"What maneuvers are required on a driving exam?", p:"20–21", a:"A three-point turn (turning around in a 20–40 foot space), approaching a crossing/intersection correctly, yielding right-of-way, straight-in parking, parking on a grade, stopping quickly on command, and backing up about 50 feet while looking over your shoulder (not using mirrors)."}
+];
+
+let currentSet = QA.map((item, i) => ({...item, idx: i}));
+let currentIndex = 0;
+let statuses = {}; // idx -> 'known' | 'review'
+let mode = 'all';
+
+function getFilteredSet() {
+    if (mode === 'review') {
+        return QA.map((item, i) => ({...item, idx: i})).filter(item => statuses[item.idx] === 'review');
+    }
+    return QA.map((item, i) => ({...item, idx: i}));
+}
+
+function updateStats() {
+    const known = Object.values(statuses).filter(s => s === 'known').length;
+    const review = Object.values(statuses).filter(s => s === 'review').length;
+    document.querySelector('#stat-known .num').textContent = known;
+    document.querySelector('#stat-review .num').textContent = review;
+    document.querySelector('#stat-total .num').textContent = QA.length;
+}
+
+function renderCard() {
+    const area = document.getElementById('quiz-area');
+    const navRow = document.getElementById('nav-row');
+
+    if (currentSet.length === 0) {
+        area.innerHTML = `
+            <div class="card empty-card">
+                <i data-lucide="inbox" style="width:34px;height:34px;color:var(--primary-green);margin-bottom:10px;"></i>
+                <p style="opacity:.6;font-size:.9rem;">Nothing to review yet. Mark some questions "Review" in All Questions mode, then come back here.</p>
+            </div>`;
+        document.getElementById('progress-wrap').textContent = '';
+        navRow.style.display = 'none';
+        lucide.createIcons();
+        return;
+    }
+
+    if (currentIndex >= currentSet.length) {
+        const knownInSet = currentSet.filter(item => statuses[item.idx] === 'known').length;
+        area.innerHTML = `
+            <div class="card done-card">
+                <i data-lucide="flag"></i>
+                <div class="big-num">${knownInSet}</div>
+                <p>marked "Got It" out of ${currentSet.length} questions in this set</p>
+                <div class="controls" style="justify-content:center;margin-top:18px;">
+                    <button class="btn" id="restart-btn"><i data-lucide="refresh-cw"></i>Go Through Again</button>
+                </div>
+            </div>`;
+        navRow.style.display = 'none';
+        document.getElementById('progress-wrap').textContent = '';
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            currentIndex = 0;
+            renderCard();
+        });
+        lucide.createIcons();
+        return;
+    }
+
+    navRow.style.display = 'flex';
+    const item = currentSet[currentIndex];
+    const status = statuses[item.idx];
+    let badge = '';
+    if (status === 'known') badge = '<span class="badge-tag badge-known">Got It</span>';
+    if (status === 'review') badge = '<span class="badge-tag badge-review">Review</span>';
+
+    document.getElementById('progress-wrap').textContent = `Question ${currentIndex + 1} of ${currentSet.length}`;
+
+    area.innerHTML = `
+        <div class="card">
+            <div class="qnum-row">
+                <span class="qnum">Question ${item.idx + 1}</span>
+                ${badge}
+            </div>
+            <div class="question">${item.q}</div>
+            <div class="page-ref">Handbook page(s): ${item.p}</div>
+            <button class="reveal-btn" id="reveal-btn"><i data-lucide="eye"></i>Show Answer</button>
+            <div class="answer-box" id="answer-box">
+                <span class="label">Official Answer</span>
+                ${item.a}
+            </div>
+            <div class="grade-row">
+                <button class="grade-btn btn-got-it ${status === 'known' ? 'selected' : ''}" id="btn-known"><i data-lucide="check"></i>Got It</button>
+                <button class="grade-btn btn-review-mark ${status === 'review' ? 'selected' : ''}" id="btn-review-mark"><i data-lucide="rotate-ccw"></i>Review</button>
+            </div>
+        </div>
+    `;
+
+    lucide.createIcons();
+
+    document.getElementById('reveal-btn').addEventListener('click', () => {
+        document.getElementById('answer-box').classList.add('show');
+    });
+    document.getElementById('btn-known').addEventListener('click', () => {
+        statuses[item.idx] = 'known';
+        updateStats();
+        renderCard();
+    });
+    document.getElementById('btn-review-mark').addEventListener('click', () => {
+        statuses[item.idx] = 'review';
+        updateStats();
+        renderCard();
+    });
+}
+
+document.getElementById('btn-next').addEventListener('click', () => {
+    currentIndex++;
+    renderCard();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+});
+document.getElementById('btn-prev').addEventListener('click', () => {
+    if (currentIndex > 0) currentIndex--;
+    renderCard();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+document.getElementById('mode-all').addEventListener('click', () => {
+    mode = 'all';
+    document.getElementById('mode-all').classList.add('active');
+    document.getElementById('mode-review').classList.remove('active');
+    currentSet = getFilteredSet();
+    currentIndex = 0;
+    renderCard();
+});
+document.getElementById('mode-review').addEventListener('click', () => {
+    mode = 'review';
+    document.getElementById('mode-review').classList.add('active');
+    document.getElementById('mode-all').classList.remove('active');
+    currentSet = getFilteredSet();
+    currentIndex = 0;
+    renderCard();
+});
+document.getElementById('mode-shuffle').addEventListener('click', () => {
+    for (let i = currentSet.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentSet[i], currentSet[j]] = [currentSet[j], currentSet[i]];
+    }
+    currentIndex = 0;
+    renderCard();
+});
+document.getElementById('mode-reset').addEventListener('click', () => {
+    if (confirm('Reset all progress (Got It / Review marks)?')) {
+        statuses = {};
+        updateStats();
+        currentIndex = 0;
+        currentSet = getFilteredSet();
+        renderCard();
+    }
+});
+
+// ── Particles (matches source theme) ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+    constructor() { this.reset(); }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = (Math.random() - 0.5) * 0.4;
+        this.r = Math.random() * 1.5 + 0.5;
+        this.alpha = Math.random() * 0.4 + 0.1;
+    }
+    update() {
+        this.x += this.vx; this.y += this.vy;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+    }
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(52,218,158,${this.alpha})`;
+        ctx.fill();
+    }
+}
+const particles = Array.from({ length: 60 }, () => new Particle());
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 110) {
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(52,218,158,${0.1 * (1 - dist / 110)})`;
+                ctx.lineWidth = 0.5;
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.stroke();
+            }
+        }
+    }
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+}
+animate();
+
+lucide.createIcons();
+updateStats();
+renderCard();
+</script>
+
+</body>
+</html>
